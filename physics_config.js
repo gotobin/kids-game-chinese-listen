@@ -1,3 +1,10 @@
+const maxCounts = {
+    bow: 4,
+    ball: 5,
+    long: 3,
+    cute: 4
+};
+
 function generateCandyList(prefix, count) {
     let list = [];
     for (let i = 1; i <= count; i++) {
@@ -6,19 +13,10 @@ function generateCandyList(prefix, count) {
     return list;
 }
 
-const maxCounts = {
-    bow: 4,
-    ball: 5,
-    long: 3,
-    cute: 4
-};
-
-// Generate lists statically beforehand
 const bowList = generateCandyList('candy_bow', maxCounts.bow);
 const ballList = generateCandyList('candy_ball', maxCounts.ball);
 const longList = generateCandyList('candy_long', maxCounts.long);
 const cuteList = generateCandyList('candy_cute', maxCounts.cute);
-
 
 const CANDY_CONFIG = {
     jarWidth: 200,
@@ -35,8 +33,9 @@ const CANDY_CONFIG = {
     
     maxCounts: maxCounts,
 
-    // Define which levels are active and displayed in the dropdown menu
-    activeLevels: [1, 2, 3, 5],
+    // Active levels including Level 8
+    //activeLevels: [1, 2, 3, 4, 5, 6, 7, 8],
+    activeLevels: [8],
 
     candyGroups: {
         bow: bowList,
@@ -52,6 +51,9 @@ const CANDY_CONFIG = {
         2: { group: 'bowball', blindMode: false, maxDailyPlays: 3, name: 'Level 2' },
         3: { group: 'mix', blindMode: false, maxDailyPlays: 2, name: 'Level 3' },
         4: { group: 'cute', blindMode: false, maxDailyPlays: 3, name: 'Level 4' },
-        5: { group: 'cute', blindMode: false, maxDailyPlays: 3, name: 'Level 5 (Book Reading)' }
+        5: { group: 'cute', blindMode: false, maxDailyPlays: 3, name: 'Level 5 (Book Reading)' },
+        6: { group: 'mix', blindMode: false, maxDailyPlays: 10, name: 'Level 6 (聖經經文朗誦)' },
+        7: { group: 'mix', blindMode: false, maxDailyPlays: 100, name: 'Level 7 (聽音辨識專注訓練)', bellCountPerSession: 15 },
+        8: { group: 'mix', blindMode: false, maxDailyPlays: 10, name: 'Level 8 (Passage Recitation)' }
     }
 };

@@ -10,19 +10,12 @@
     <script src="passage2.js"></script>
     <script src="passage3.js"></script>
     <script src="passage4.js"></script>
-    <script src="passage5.js"></script> <!-- Level 5 Book Pages -->
+    <script src="passage5.js"></script>
+    <script src="passage6.js"></script>
+    <script src="passage_poem.js"></script>
     <script src="physics_config.js"></script>
 
     <style>
-
-    #record-btn {
-    -webkit-touch-callout: none;
-    -webkit-user-select: none;
-    user-select: none;
-    touch-action: none; /* Disables default browser touch actions/menus on this button */
-    }
-
-
         body {
             font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
             background-color: #f0f7f4;
@@ -37,23 +30,41 @@
             min-height: 100vh;
         }
 
+        @keyframes buttonPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 184, 148, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(0, 184, 148, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 184, 148, 0); }
+        }
+
+        @keyframes endButtonPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(214, 48, 49, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+        }
+
+        .flashing-start { animation: buttonPulse 1.5s infinite; }
+        .flashing-end { animation: endButtonPulse 1.5s infinite; }   
+
         .main-layout {
             display: flex;
             flex-direction: row;
             align-items: flex-start;
             justify-content: center;
-            gap: 20px;
-            max-width: 960px;
-            width: 100%;
+            gap: 40px;
+            max-width: 1500px;
+            width: 95%;
             box-sizing: border-box;
+            flex-wrap: nowrap;
         }
 
         .game-container {
             background: #ffffff;
             border-radius: 24px;
             box-shadow: 0 8px 24px rgba(0,0,0,0.1);
-            padding: 30px;
-            max-width: 680px;
+            padding: 40px;
+            flex: 2;
+            min-width: 0;
+            max-width: 1050px;
             width: 100%;
             border: 4px solid #b4e197;
             box-sizing: border-box;
@@ -65,7 +76,7 @@
             border-radius: 20px;
             box-shadow: 0 6px 20px rgba(0,0,0,0.08);
             padding: 20px 15px;
-            width: 280px;
+            width: 320px;
             border: 4px solid #ffcc80;
             box-sizing: border-box;
             display: flex;
@@ -74,11 +85,7 @@
             flex-shrink: 0;
         }
 
-        h1 {
-            color: #5c8374;
-            font-size: 26px;
-            margin-bottom: 10px;
-        }
+        h1 { color: #5c8374; font-size: 26px; margin-bottom: 10px; }
 
         .top-bar {
             display: flex;
@@ -92,271 +99,95 @@
         }
 
         .level-selector select {
-            font-size: 15px;
-            padding: 5px 10px;
-            border-radius: 8px;
-            border: 1px solid #b4e197;
-            background: #fff;
-            color: #333;
-            cursor: pointer;
+            font-size: 15px; padding: 5px 10px; border-radius: 8px;
+            border: 1px solid #b4e197; background: #fff; color: #333; cursor: pointer;
         }
 
         .parent-btn {
-            background-color: #a0c4ff;
-            color: #333;
-            padding: 6px 14px;
-            font-size: 14px;
-            border-radius: 20px;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 3px #70a9ff;
+            background-color: #a0c4ff; color: #333; padding: 6px 14px;
+            font-size: 14px; border-radius: 20px; border: none; cursor: pointer; box-shadow: 0 3px #70a9ff;
         }
 
         .stats-bar {
-            display: flex;
-            justify-content: space-around;
-            font-size: 16px;
-            font-weight: bold;
-            margin: 15px 0;
-            color: #5c8374;
-            background: #f9fbf9;
-            padding: 10px;
-            border-radius: 14px;
-            border: 2px dashed #d8e2dc;
+            display: flex; justify-content: space-around; font-size: 16px;
+            font-weight: bold; margin: 15px 0; color: #5c8374; background: #f9fbf9;
+            padding: 10px; border-radius: 14px; border: 2px dashed #d8e2dc;
         }
 
-        .basket-header {
-            font-size: 14px;
-            font-weight: bold;
-            color: #e65100;
-            margin-bottom: 10px;
-            text-align: center;
-        }
+        .basket-header { font-size: 14px; font-weight: bold; color: #e65100; margin-bottom: 10px; text-align: center; }
 
         .clear-candies-btn {
-            background-color: #ff7675;
-            color: white;
-            border: none;
-            padding: 4px 10px;
-            font-size: 12px;
-            font-weight: bold;
-            border-radius: 12px;
-            cursor: pointer;
-            margin-bottom: 10px;
-            box-shadow: 0 2px #d63031;
-        }
-
-        .clear-candies-btn:active {
-            transform: translateY(1px);
+            background-color: #ff7675; color: white; border: none; padding: 4px 10px;
+            font-size: 12px; font-weight: bold; border-radius: 12px; cursor: pointer; margin-bottom: 10px; box-shadow: 0 2px #d63031;
         }
 
         .container-wrapper {
-            position: relative;
-            width: 220px;
-            height: 380px;
-            margin: 0 auto;
-            border-radius: 16px;
-            overflow: hidden;
-            background-color: #fffdf9;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
-            border: 3px solid #ffb7b2;
+            position: relative; width: 220px; height: 380px; margin: 0 auto;
+            border-radius: 16px; overflow: hidden; background-color: #fffdf9;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1); border: 3px solid #ffb7b2;
         }
 
-        #candy-canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
+        #candy-canvas { display: block; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
 
         #sentence-display {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin: 15px 0;
-            font-size: 32px;
-            font-weight: bold;
-            min-height: 50px;
-            align-items: center;
-            flex-wrap: wrap;
+            display: flex; justify-content: center; gap: 8px; margin: 15px 0;
+            font-size: 32px; font-weight: bold; min-height: 50px; align-items: center; flex-wrap: wrap;
         }
 
-        .highlight-word {
-            padding: 2px 8px;
-            border-radius: 8px;
-            background-color: transparent;
-            color: #5c8374;
-            display: inline-block;
-        }
-
-        .highlight-word.active {
-            background-color: #ffeb3b;
-            color: #d63031;
-            box-shadow: 0 0 10px rgba(255, 235, 59, 0.8);
-        }
+        .highlight-word { padding: 2px 8px; border-radius: 8px; background-color: transparent; color: #5c8374; display: inline-block; }
+        .highlight-word.active { background-color: #ffeb3b; color: #d63031; box-shadow: 0 0 10px rgba(255, 235, 59, 0.8); }
 
         #target-slots {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            min-height: 75px;
-            margin: 15px 0;
-            background: #fffdf9;
-            border: 3px dashed #d8e2dc;
-            border-radius: 16px;
-            padding: 12px;
-            align-items: center;
-            flex-wrap: wrap;
+            display: flex; gap: 10px; justify-content: center; min-height: 75px; margin: 15px 0;
+            background: #fffdf9; border: 3px dashed #d8e2dc; border-radius: 16px; padding: 12px; align-items: center; flex-wrap: wrap;
         }
 
         .slot-box {
-            width: 52px;
-            height: 52px;
-            background-color: #f0f7f4;
-            border: 2px solid #b4e197;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            font-weight: bold;
-            color: #5c8374;
+            width: 52px; height: 52px; background-color: #f0f7f4; border: 2px solid #b4e197;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #5c8374;
         }
 
-        .slot-box.filled {
-            background-color: #b5ead7;
-            border-color: #90cdbc;
-        }
+        .slot-box.filled { background-color: #b5ead7; border-color: #90cdbc; }
+        .slot-box.drag-over { background-color: #ffeaa7; border-color: #fdcb6e; }
 
-        .slot-box.drag-over {
-            background-color: #ffeaa7;
-            border-color: #fdcb6e;
-        }
-
-        #grid-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin: 20px auto;
-            justify-content: center;
-        }
+        #grid-container { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px auto; justify-content: center; }
 
         .grid-tile {
-            background-color: #ffb7b2;
-            color: white;
-            font-size: 30px;
-            font-weight: bold;
-            height: 65px;
-            width: 65px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: grab;
-            box-shadow: 0 4px #ff9aa2;
-            user-select: none;
-            touch-action: none;
-            transition: transform 0.2s ease;
+            background-color: #ffb7b2; color: white; font-size: 30px; font-weight: bold;
+            height: 65px; width: 65px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+            cursor: grab; box-shadow: 0 4px #ff9aa2; user-select: none; touch-action: none; transition: transform 0.2s ease;
         }
-
-        .grid-tile:active {
-            cursor: grabbing;
-        }
-
-        .grid-tile.used {
-            background-color: #e0e0e0 !important;
-            box-shadow: 0 4px #ccc !important;
-            color: #999;
-            cursor: not-allowed;
-            pointer-events: none;
-            opacity: 0.5;
-        }
-
-        .grid-tile.glow {
-            animation: pulseGlow 0.8s infinite alternate;
-            border: 4px solid #ffeb3b;
-        }
+        .grid-tile:active { cursor: grabbing; }
+        .grid-tile.used { background-color: #e0e0e0 !important; box-shadow: 0 4px #ccc !important; color: #999; cursor: not-allowed; pointer-events: none; opacity: 0.5; }
+        .grid-tile.glow { animation: pulseGlow 0.8s infinite alternate; border: 4px solid #ffeb3b; }
 
         @keyframes pulseGlow {
             from { box-shadow: 0 0 8px #ffeb3b, 0 0 15px #ffeb3b; }
             to { box-shadow: 0 0 20px #ff9800, 0 0 35px #ff9800; }
         }
 
-        .btn-group {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-top: 20px;
-        }
+        .btn-group { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
 
         button {
-            background-color: #ffb7b2;
-            border: none;
-            color: white;
-            padding: 10px 22px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 4px #ff9aa2;
+            background-color: #ffb7b2; border: none; color: white; padding: 10px 22px;
+            font-size: 16px; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 4px #ff9aa2;
         }
+        button:active { transform: translateY(2px); }
+        button.secondary { background-color: #b5ead7; color: #333; box-shadow: 0 4px #c7ceea; }
+        button.hint-btn { background-color: #ffeaa7; color: #d63031; box-shadow: 0 4px #fdcb6e; }
 
-        button:active {
-            transform: translateY(2px);
-        }
-
-        button.secondary {
-            background-color: #b5ead7;
-            color: #333;
-            box-shadow: 0 4px #c7ceea;
-        }
-
-        button.hint-btn {
-            background-color: #ffeaa7;
-            color: #d63031;
-            box-shadow: 0 4px #fdcb6e;
-        }
-
-        #feedback {
-            font-size: 19px;
-            font-weight: bold;
-            height: 35px;
-            margin-top: 10px;
-            color: #ff9aa2;
-        }
+        #feedback { font-size: 19px; font-weight: bold; height: 35px; margin-top: 10px; color: #ff9aa2; }
 
         #parent-modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 100;
-            justify-content: center;
-            align-items: center;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center;
         }
         .modal-content {
-            background: #fff;
-            padding: 25px;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 500px;
-            border: 4px solid #5c8374;
-            text-align: left;
-            max-height: 80vh;
-            overflow-y: auto;
+            background: #fff; padding: 25px; border-radius: 20px; width: 90%;
+            max-width: 500px; border: 4px solid #5c8374; text-align: left; max-height: 80vh; overflow-y: auto;
         }
         .modal-content h2 { color: #5c8374; margin-top: 0; }
-        .log-entry {
-            background: #f9fbf9;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            border: 1px solid #d8e2dc;
-            font-size: 14px;
-        }
+        .log-entry { background: #f9fbf9; padding: 10px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #d8e2dc; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -388,7 +219,7 @@
             <div id="target-slots"></div>
             <div id="grid-container"></div>
 
-            <div class="btn-group">
+            <div class="btn-group" id="bottom-btn-group">
                 <button class="secondary" onclick="playSentenceWithHighlight()">🔊 再聼一次示範</button>
                 <button class="hint-btn" onclick="requestHint()">💡 提示</button>
                 <button onclick="resetCurrentSentence()">🔄 重設此句</button>
@@ -420,6 +251,207 @@
     <script>
         let physicsEngine, physicsRender, physicsRunner;
         let currentCandyGroup = []; 
+        let wakeLock = null;
+        let level7PlayCount = 0;
+        const maxLevel7Plays = 5;
+        let bellTimeout = null;
+        let responseTimer = null;
+        let waitingForBellClick = false;
+        let level7SpeechUtterance = null;
+        let currentActiveSound = null;
+        let totalBellsThisSession = 15;
+        let bellsTriggeredCount = 0;
+
+        let currentPassages = [];
+        let currentLevel = 1;
+        let currentSentenceIndex = 0;
+        let targetChars = [];
+        let shuffledChars = [];
+        let playerProgressIndex = 0;
+        let gameActive = false;
+        let userManuallySelected = false;
+        let sentenceHasHinted = false;
+
+        let organicCorrectCount = 0; 
+        let hintUsedForThisWord = false; 
+        let totalWordsAttempted = 0;
+        let wrongCount = 0;
+        let completedSentencesCount = 0;
+        let totalSweets = 0;
+        let wrongWordsThisSession = []; 
+
+        let activeRecognition = null;
+        let capturedTranscript = "";
+        let isManuallyStopped = false;
+        let recordingTimeout = null;
+        let fullTranscript = ""; 
+
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {}
+        }
+
+        function playBellSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.4);
+                
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } catch(e) {}
+        }
+
+        function playLizardSound() {
+            try {
+                const audio = new Audio('tom_lizard.mpeg');
+                audio.play().then(() => {
+                    setTimeout(() => {
+                        audio.pause();
+                        audio.currentTime = 0;
+                    }, 1000);
+                }).catch(e => {});
+            } catch(e) {}
+        }
+
+        function startLevel7() {
+            level7PlayCount = 0;
+            requestWakeLock();
+            
+            const config = CANDY_CONFIG.levelConfig[7];
+            totalBellsThisSession = (config && typeof config.bellCountPerSession !== 'undefined') ? config.bellCountPerSession : 15;
+            bellsTriggeredCount = 0;
+            gameActive = true;
+
+            playLevel7Sequence();
+        }
+
+        function playLevel7Sequence() {
+            if (level7PlayCount >= maxLevel7Plays) {
+                gameActive = false;
+                completedSentencesCount++;
+                totalSweets += 10;
+                saveSweetData();
+                updateScoreboard();
+                document.getElementById('feedback').innerText = '🏆 Level 7 專注力訓練全部完成！獲得額外獎勵！';
+                speakWord("Fantastic job!");
+                
+                for(let i=0; i<10; i++) {
+                    setTimeout(() => spawnPhysicsCandy(), i * 200);
+                }
+                return;
+            }
+
+            level7PlayCount++;
+            document.getElementById('feedback').innerText = `🎧 Level 7 專注力訓練 (第 ${level7PlayCount}/${maxLevel7Plays} 次播放)`;
+
+            const passageText = currentPassages[0] || "所以，你們要這樣禱告：我們在天上的父：願人都尊你的名為聖。";
+            level7SpeechUtterance = new SpeechSynthesisUtterance(passageText);
+            level7SpeechUtterance.lang = 'zh-HK';
+            level7SpeechUtterance.rate = 0.8;
+
+            clearTimeout(bellTimeout);
+
+            const remainingPlays = maxLevel7Plays - level7PlayCount + 1;
+            const remainingBells = totalBellsThisSession - bellsTriggeredCount;
+            let bellsThisPlay = Math.round(remainingBells / remainingPlays);
+            bellsThisPlay = Math.max(1, Math.min(bellsThisPlay, remainingBells));
+
+            let timeSlots = [];
+            let segmentSize = 8000 / bellsThisPlay;
+            for (let i = 0; i < bellsThisPlay; i++) {
+                let minTime = 1500 + (i * segmentSize);
+                let maxTime = minTime + (segmentSize * 0.8);
+                let randomDelay = minTime + Math.random() * (maxTime - minTime);
+                timeSlots.push(randomDelay);
+            }
+
+            timeSlots.forEach((delay) => {
+                setTimeout(() => {
+                    if (gameActive) {
+                        triggerBellChallenge();
+                        bellsTriggeredCount++;
+                    }
+                }, delay);
+            });
+
+            level7SpeechUtterance.onend = function() {
+                if (level7PlayCount < maxLevel7Plays) {
+                    setTimeout(playLevel7Sequence, 1500);
+                } else {
+                    playLevel7Sequence();
+                }
+            };
+
+            window.speechSynthesis.speak(level7SpeechUtterance);
+        }
+
+        function onSoundIconClicked(selectedType) {
+            if (!gameActive || !waitingForBellClick) return;
+
+            const btnId = (selectedType === 'bell') ? 'btn-bell' : 'btn-lizard';
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.style.transform = 'scale(0.9)';
+                setTimeout(() => btn.style.transform = 'scale(1)', 100);
+            }
+
+            if (selectedType === currentActiveSound) {
+                waitingForBellClick = false;
+                clearTimeout(responseTimer);
+                currentActiveSound = null;
+
+                totalSweets += 1;
+                saveSweetData();
+                updateScoreboard();
+                spawnPhysicsCandy();
+
+                document.getElementById('feedback').innerText = '✨ 答對了！獲得 1 顆糖果！';
+            } else {
+                waitingForBellClick = false;
+                clearTimeout(responseTimer);
+                currentActiveSound = null;
+
+                document.getElementById('feedback').innerText = '❌ 按錯囉！專心聽下一聲！';
+            }
+        }
+
+        function triggerBellChallenge() {
+            currentActiveSound = Math.random() < 0.5 ? 'bell' : 'lizard';
+
+            if (currentActiveSound === 'bell') {
+                playBellSound();
+                document.getElementById('feedback').innerText = '🔔 鈴鐺聲響起！請在 3 秒內按下鈴鐺按鈕！';
+            } else {
+                playLizardSound();
+                document.getElementById('feedback').innerText = '🦎 蜥蜴聲音響起！請在 3 秒內按下蜥蜴按鈕！';
+            }
+
+            waitingForBellClick = true;
+
+            responseTimer = setTimeout(() => {
+                if (waitingForBellClick) {
+                    waitingForBellClick = false;
+                    currentActiveSound = null;
+                    document.getElementById('feedback').innerText = '⏰ 逾時未按！專心聽下一聲！';
+                }
+            }, 3000);
+        }
 
         function initPhysicsJar() {
             const { Engine, Render, Runner, Bodies, Composite } = Matter;
@@ -526,73 +558,77 @@
             }
         }
 
-        let currentPassages = [];
-        let currentLevel = 1;
-        let currentSentenceIndex = 0;
-        let targetChars = [];
-        let shuffledChars = [];
-        let playerProgressIndex = 0;
-        let gameActive = false;
-        let userManuallySelected = false;
-        let sentenceHasHinted = false;
-
-        let organicCorrectCount = 0; 
-        let hintUsedForThisWord = false; 
-        let totalWordsAttempted = 0;
-        let wrongCount = 0;
-        let completedSentencesCount = 0;
-        let totalSweets = 0;
-        let wrongWordsThisSession = []; 
-
-        let activeRecognition = null;
-        let capturedTranscript = "";
-
-        // Level 5 Press-and-Hold Book Page Recognition Handler
         function startRecordingPage(expectedPageText) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             if (!SpeechRecognition) {
-                alert("抱歉，您的瀏覽器不支援語音辨識功能。");
+                alert("Sorry, your browser does not support speech recognition.");
                 return;
             }
 
             if (activeRecognition) return;
 
-            capturedTranscript = "";
+            fullTranscript = ""; 
+            isManuallyStopped = false;
+
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.classList.remove('flashing-start');
+                startBtn.style.opacity = '0.6';
+            }
+
             activeRecognition = new SpeechRecognition();
-            activeRecognition.lang = 'en-US';
+            activeRecognition.lang = 'zh-HK';
             activeRecognition.interimResults = true; 
+            activeRecognition.continuous = true; 
             activeRecognition.maxAlternatives = 1;
 
             activeRecognition.onresult = function(event) {
-                let interim = "";
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    interim += event.results[i][0].transcript;
+                let currentSessionText = "";
+                for (let i = 0; i < event.results.length; ++i) {
+                    currentSessionText += event.results[i][0].transcript;
                 }
-                capturedTranscript = interim.trim();
-                document.getElementById('feedback').innerText = `🎧 聆聽中: "${capturedTranscript}"`;
+                fullTranscript = currentSessionText.trim();
+                document.getElementById('feedback').innerText = `🎧 錄音中... 已捕捉: ${fullTranscript.length} 字`;
+
+                const endBtn = document.getElementById('end-btn');
+                if (endBtn) endBtn.classList.remove('flashing-end');
             };
 
-            activeRecognition.onerror = function() {
-                document.getElementById('feedback').innerText = '⚠️ 收音發生狀況，請再試一次。';
-            };
+            activeRecognition.onerror = function(event) {};
 
-            activeRecognition.onend = function() {
-                if (capturedTranscript) {
-                    evaluateBookPage(capturedTranscript, expectedPageText);
-                }
-                activeRecognition = null;
-            };
+activeRecognition.onend = function() {
+    // If the user hasn't manually clicked "End" yet, but the browser stopped listening, restart it seamlessly!
+    if (!isManuallyStopped && activeRecognition) {
+        try {
+            activeRecognition.start();
+            return;
+        } catch(e) {}
+    }
+
+    if (isManuallyStopped && fullTranscript) {
+        evaluateBookPage(fullTranscript, expectedPageText);
+    }
+    activeRecognition = null;
+};
 
             try {
                 activeRecognition.start();
-                document.getElementById('feedback').innerText = '🎤 正在聆聽整頁... 請保持按住並朗讀！';
+                document.getElementById('feedback').innerText = '🎤 錄音中！請讀出句子，完成後點擊「End」！';
+
+                recordingTimeout = setTimeout(() => {
+                    if (activeRecognition && !isManuallyStopped) {
+                        stopRecordingPage();
+                    }
+                }, 900000);
             } catch(e) {
                 activeRecognition = null;
             }
         }
 
         function stopRecordingPage() {
+            clearTimeout(recordingTimeout); 
             if (activeRecognition) {
+                isManuallyStopped = true; 
                 try {
                     activeRecognition.stop(); 
                 } catch(e) {
@@ -601,61 +637,164 @@
             }
         }
 
-function evaluateBookPage(spokenText, expectedPageText) {
-            // Clean punctuation and normalize spacing for comparison
-            const cleanExpected = expectedPageText.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "").replace(/\s+/g, " ").trim();
-            const cleanSpoken = spokenText.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "").replace(/\s+/g, " ").trim();
+        function resetRecordingButtonsUI() {
+            const startBtn = document.getElementById('start-btn');
+            const endBtn = document.getElementById('end-btn');
+            
+            if (startBtn) {
+                startBtn.classList.add('flashing-start');
+                startBtn.style.opacity = '1';
+                startBtn.style.pointerEvents = 'auto';
+            }
+            if (endBtn) {
+                endBtn.classList.remove('flashing-end');
+            }
+        }
+
+        // Level 8 Evaluation Logic (AI reads line, kid repeats, if >= 80% correct -> 2 candies)
+        function evaluateLevel8Sentence(spokenText, expectedSentenceText) {
+            const cleanExpected = expectedSentenceText.replace(/[，。！？：；「」、《》（）\s]/g, "");
+            const cleanSpoken = spokenText.replace(/[，。！？：；「」、《》（）\s]/g, "");
 
             totalWordsAttempted++;
 
-            const expectedWords = expectedPageText.split(' '); // Keep original punctuation/casing for display
-            const spokenWordsList = cleanSpoken.split(' ');
-
-            let unmatchedWords = [];
-            let matchedCount = 0;
-
-            // Check each word from the book page against what was spoken
-            let renderedWordsHtml = expectedWords.map(origWord => {
-                const cleanWord = origWord.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "");
-                if (cleanSpoken.includes(cleanWord)) {
-                    matchedCount++;
-                    return `<span style="color: #5c8374; margin: 0 3px;">${origWord}</span>`;
+            const chunkSize = 2;
+            let totalChunks = 0;
+            let matchedChunks = 0;
+            let renderedWordsHtml = "";
+            
+            for (let i = 0; i < cleanExpected.length; i += chunkSize) {
+                const chunk = cleanExpected.substr(i, chunkSize);
+                totalChunks++;
+                
+                if (cleanSpoken.includes(chunk)) {
+                    matchedChunks++;
+                    renderedWordsHtml += `<span style="color: #5c8374; margin: 0 1px; font-weight: bold;">${chunk}</span>`;
                 } else {
-                    unmatchedWords.push(origWord);
-                    // Highlight the wrong or missing words in bright red with a soft background
-                    return `<span style="color: #d63031; background-color: #ff767522; padding: 2px 6px; border-radius: 6px; margin: 0 3px; font-weight: bold; border: 2px dashed #ff7675;">${origWord}</span>`;
+                    let allCharsFound = true;
+                    for (let char of chunk) {
+                        if (!cleanSpoken.includes(char)) {
+                            allCharsFound = false;
+                            break;
+                        }
+                    }
+                    
+                    if (allCharsFound) {
+                        matchedChunks += 0.8;
+                        renderedWordsHtml += `<span style="color: #0984e3; margin: 0 1px;">${chunk}</span>`;
+                    } else {
+                        renderedWordsHtml += `<span style="color: #d63031; background-color: #ff767522; padding: 1px 3px; border-radius: 4px; margin: 0 1px; font-weight: bold;">${chunk}</span>`;
+                    }
                 }
-            }).join('');
+            }
 
-            const matchRatio = matchedCount / expectedWords.length;
+            const matchRatio = totalChunks > 0 ? (matchedChunks / totalChunks) : 0;
+            const percentage = Math.round(matchRatio * 100);
 
-            // If set to strict 100% match (or adjust to 0.70 if you prefer partial match)
-            if (matchRatio >= 1.0) {
+            if (percentage >= 80) {
                 organicCorrectCount++;
                 completedSentencesCount++;
-                totalSweets += 3; 
+                totalSweets += 2; // 2 candies awarded for Level 8
                 saveSweetData();
                 updateScoreboard();
 
-                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 24px; line-height: 1.5;">${renderedWordsHtml}</div>`;
-                document.getElementById('feedback').innerText = `🎉 太棒了！全部唸對，獲得 3 顆糖果！`;
-                speakEnglishSentence("Wonderful reading!");
+                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 17px; line-height: 1.5; max-height: 160px; overflow-y: auto;">${renderedWordsHtml}</div>`;
+                document.getElementById('feedback').innerHTML = `🎉 太棒了！正確率達 ${percentage}%，獲得 2 顆糖果！`;
+                speakWord("Great job!");
+                dropCandiesDirectly(2);
 
-                dropCandiesDirectly(3);
+                currentSentenceIndex++;
+                setTimeout(() => {
+                    loadSentence();
+                }, 2000);
+            } else {
+                wrongCount++;
+                wrongWordsThisSession.push(expectedSentenceText);
+                updateScoreboard();
+
+                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 17px; line-height: 1.5; max-height: 160px; overflow-y: auto;">${renderedWordsHtml}</div>`;
+                document.getElementById('feedback').innerText = `❌ 正確率為 ${percentage}%（需達到 80%）。請再試一次！`;
+                
+                speakWord("請再試一次");
+                setTimeout(resetRecordingButtonsUI, 1500);
+            }
+        }
+
+        function evaluateBookPage(spokenText, expectedPageText) {
+            const cleanExpected = expectedPageText.replace(/[，。！？：；「」、《》（）\s]/g, "");
+            const cleanSpoken = spokenText.replace(/[，。！？：；「」、《》（）\s]/g, "");
+
+            totalWordsAttempted++;
+
+            const chunkSize = 3;
+            let totalChunks = 0;
+            let matchedChunks = 0;
+            let renderedWordsHtml = "";
+            
+            for (let i = 0; i < cleanExpected.length; i += chunkSize) {
+                const chunk = cleanExpected.substr(i, chunkSize);
+                totalChunks++;
+                
+                if (cleanSpoken.includes(chunk)) {
+                    matchedChunks++;
+                    renderedWordsHtml += `<span style="color: #5c8374; margin: 0 1px; font-weight: bold;">${chunk}</span>`;
+                } else {
+                    let allCharsFound = true;
+                    for (let char of chunk) {
+                        if (!cleanSpoken.includes(char)) {
+                            allCharsFound = false;
+                            break;
+                        }
+                    }
+                    
+                    if (allCharsFound) {
+                        matchedChunks += 0.8;
+                        renderedWordsHtml += `<span style="color: #0984e3; margin: 0 1px;">${chunk}</span>`;
+                    } else {
+                        renderedWordsHtml += `<span style="color: #d63031; background-color: #ff767522; padding: 1px 3px; border-radius: 4px; margin: 0 1px; font-weight: bold;">${chunk}</span>`;
+                    }
+                }
+            }
+
+            const matchRatio = totalChunks > 0 ? (matchedChunks / totalChunks) : 0;
+            const rewardCandies = (currentLevel === 6) ? 10 : (currentLevel === 8) ? 2 : 3;
+
+            if (matchRatio >= 0.3) {
+                organicCorrectCount++;
+                completedSentencesCount++;
+                totalSweets += rewardCandies; 
+                saveSweetData();
+                updateScoreboard();
+
+                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 17px; line-height: 1.5; max-height: 160px; overflow-y: auto;">${renderedWordsHtml}</div>`;
+                document.getElementById('feedback').innerHTML = `
+                    🎉 太棒了！正確率達 ${Math.round(matchRatio * 100)}%，獲得 ${rewardCandies} 顆糖果！<br>
+                    <button onclick="loadSentence()" style="margin-top: 10px; background-color: #55efc4; color: #2d3436; padding: 8px 16px; font-size: 16px; border-radius: 20px; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 3px #00b894;">🔄 再試一次 (Do Again)</button>
+                `;
+                speakWord("Wonderful!");
+
+                dropCandiesDirectly(rewardCandies);
+
+                // 🟢 FIX: Advance to the next sentence index here!
+                currentSentenceIndex++;
+
+                // 🟢 FIX: After dropping candies, load the next sentence instead of looping
+                setTimeout(() => {
+                    loadSentence();
+                }, 1500);
+
             } else {
                 wrongCount++;
                 wrongWordsThisSession.push(expectedPageText);
                 updateScoreboard();
 
-                // Display the page with wrong/missed words highlighted in red
-                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 24px; line-height: 1.5;">${renderedWordsHtml}</div>`;
-                document.getElementById('feedback').innerText = `❌ 紅色標記的字讀錯或漏掉了，請再聽一次示範！`;
+                document.getElementById('sentence-display').innerHTML = `<div style="font-size: 17px; line-height: 1.5; max-height: 160px; overflow-y: auto;">${renderedWordsHtml}</div>`;
+                document.getElementById('feedback').innerText = `❌ 正確率為 ${Math.round(matchRatio * 100)}%（需達到 50%）。紅色標記部分請再加強！`;
                 
-                speakEnglishSentence(expectedPageText);
+                speakWord("請再試一次");
+                setTimeout(resetRecordingButtonsUI, 1500); 
             }
         }
-
-
 
         function isBlindMode() {
             const config = CANDY_CONFIG.levelConfig[currentLevel];
@@ -663,7 +802,7 @@ function evaluateBookPage(spokenText, expectedPageText) {
         }
 
         window.onload = function() {
-            initLevelDropdown(); // Populate dropdown from config first
+            initLevelDropdown();
             initPhysicsJar();
             loadSweetData();
             loadLevel(CANDY_CONFIG.activeLevels[0] || 1, false);
@@ -754,6 +893,12 @@ function evaluateBookPage(spokenText, expectedPageText) {
                 lvl = 1;
             }
 
+            if (currentLevel === 7 && lvl !== 7) {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                clearTimeout(bellTimeout);
+                clearTimeout(responseTimer);
+            }
+
             currentLevel = lvl;
             document.getElementById('level-select').value = lvl;
             
@@ -767,6 +912,12 @@ function evaluateBookPage(spokenText, expectedPageText) {
                 currentPassages = passagesLevel4; 
             } else if (lvl === 5 && typeof passagesLevel5 !== 'undefined') {
                 currentPassages = passagesLevel5; 
+            } else if (lvl === 6 && typeof passagesLevel6 !== 'undefined') {
+                currentPassages = passagesLevel6; 
+            } else if (lvl === 7 && typeof passagesLevel6 !== 'undefined') {
+                currentPassages = passagesLevel6;
+            } else if (lvl === 8 && typeof passagesLevel8 !== 'undefined') {
+                currentPassages = passagesLevel8; // 🟢 讀取 Level 8 經文
             } else {
                 currentPassages = ["Loading Failed"];
             }
@@ -787,8 +938,8 @@ function evaluateBookPage(spokenText, expectedPageText) {
             loadSentence();
         }
 
-function loadSentence() {
-            if (currentSentenceIndex >= currentPassages.length) {
+        function loadSentence() {
+            if (currentLevel !== 7 && currentSentenceIndex >= currentPassages.length) {
                 gameActive = false;
                 let accuracy = totalWordsAttempted > 0 ? (organicCorrectCount / totalWordsAttempted) : 0;
                 let rewardMsg = "";
@@ -798,6 +949,26 @@ function loadSentence() {
                     saveCompletionRecord(currentLevel, currentPassages, wrongWordsThisSession);
                 }
 
+                // 🟢 If it's Level 8, show the "Do Again" button to restart the whole level
+                if (currentLevel === 8) {
+                    document.getElementById('feedback').innerText = `🏆 Level 8 全部通關！太棒了！` + rewardMsg;
+                    document.getElementById('sentence-display').innerHTML = '';
+                    document.getElementById('target-slots').innerHTML = '';
+                    document.getElementById('grid-container').innerHTML = `
+                        <div style="display: flex; justify-content: center; width: 100%;">
+                            <button onclick="currentSentenceIndex = 0; loadSentence();" style="background-color: #55efc4; color: #2d3436; font-size: 20px; padding: 15px 30px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold; box-shadow: 0 4px #00b894;">
+                                🔄 Play Again 
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('bottom-btn-group').innerHTML = '';
+                    speakWord("Fantastic job!");
+                    updateScoreboard();
+                    return;
+                }
+
+
+                // Default behavior for other levels
                 document.getElementById('feedback').innerText = `🏆 Level ${currentLevel} 通關！` + rewardMsg;
                 speakWord("Great job!");
                 document.getElementById('sentence-display').innerHTML = '';
@@ -814,29 +985,131 @@ function loadSentence() {
 
             const targetText = currentPassages[currentSentenceIndex];
 
-            // Level 5 Book Reading Mode (Page by Page)
+            document.getElementById('bottom-btn-group').innerHTML = `
+                <button class="secondary" onclick="playSentenceWithHighlight()">🔊 再聼一次示範</button>
+                <button class="hint-btn" onclick="requestHint()">💡 提示</button>
+                <button onclick="resetCurrentSentence()">🔄 重設此句</button>
+            `;
+
+if (currentLevel === 8) {
+                const targetText = currentPassages[currentSentenceIndex];
+                document.getElementById('sentence-display').innerHTML = `<span style="color: #e65100; font-size: 20px; line-height: 1.4;">📖 Level 8 逐句朗誦 (${currentSentenceIndex + 1}/${currentPassages.length}):<br>"${targetText}"</span>`;
+                document.getElementById('target-slots').innerHTML = '';
+                
+                document.getElementById('grid-container').innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
+                        <div style="display: flex; gap: 20px; justify-content: center; width: 100%;">
+                            <button id="start-btn" class="flashing-start" onclick="startRecordingPage('${targetText.replace(/'/g, "\\'")}')" 
+                                style="background-color: #55efc4; color: #2d3436; font-size: 20px; padding: 15px 30px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold;">
+                                🟢 Start 讀這一句
+                            </button>
+                            <button id="end-btn" onclick="stopRecordingPage()" 
+                                style="background-color: #ff7675; color: white; font-size: 20px; padding: 15px 30px; border-radius: 30px; box-shadow: 0 4px #d63031; cursor: pointer; border: none; font-weight: bold;">
+                                🔴 End 結束
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('bottom-btn-group').innerHTML = `
+                    <button class="secondary" onclick="speakWord('${targetText.replace(/'/g, "\\'")}')">🔊 聼AI示範這句</button>
+                `;
+                document.getElementById('feedback').innerText = `🎙️ AI 正在讀這一句，請聽完後點擊「Start」跟著讀！`;
+                
+                resetRecordingButtonsUI(); 
+                speakWord(targetText); // 🟢 確保 AI 絕對只讀單句（targetText），而不是整個陣列
+                return;
+            }
+
+
             if (currentLevel === 5) {
                 const pageNum = currentSentenceIndex + 1;
                 document.getElementById('sentence-display').innerHTML = `<span style="color: #e65100; font-size: 26px; line-height: 1.4;">📖 Page ${pageNum}:<br>"${targetText}"</span>`;
                 document.getElementById('target-slots').innerHTML = '';
                 document.getElementById('grid-container').innerHTML = `
-                    <button id="record-btn" 
-                        onpointerdown="startRecordingPage('${targetText.replace(/'/g, "\\'")}')" 
-                        onpointerup="stopRecordingPage()" 
-                        onpointercancel="stopRecordingPage()" 
-                        oncontextmenu="return false;"
-                        style="background-color: #a0c4ff; color: #333; font-size: 20px; padding: 15px 25px; border-radius: 30px; box-shadow: 0 4px #70a9ff; cursor: pointer; -webkit-touch-callout: none; user-select: none; touch-action: none;">
-                        🎙️ Page ${pageNum} (PRESS & HOLD TO SPEAK)
-                    </button>
+                    <div style="display: flex; gap: 20px; justify-content: center; width: 100%;">
+                        <button id="start-btn" class="flashing-start" onclick="startRecordingPage('${targetText.replace(/'/g, "\\'")}')" 
+                            style="background-color: #55efc4; color: #2d3436; font-size: 20px; padding: 15px 30px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold;">
+                            🟢 Start 錄音
+                        </button>
+                        <button id="end-btn" onclick="stopRecordingPage()" 
+                            style="background-color: #ff7675; color: white; font-size: 20px; padding: 15px 30px; border-radius: 30px; box-shadow: 0 4px #d63031; cursor: pointer; border: none; font-weight: bold;">
+                            🔴 End 結束
+                        </button>
+                    </div>
                 `;
-                document.getElementById('feedback').innerText = `🎙️ 請翻到第 ${pageNum} 頁，按住按鈕完整讀出！`;
+                document.getElementById('feedback').innerText = `🎙️ 請翻到第 ${pageNum} 頁，點擊發光的「Start」按鈕開始讀！`;
                 
-                speakEnglishSentence(`Turn to page ${pageNum}. ${targetText}`); 
+                resetRecordingButtonsUI(); 
+                speakWord(`Turn to page ${pageNum}. ${targetText}`); 
                 return;
             }
 
+            if (currentLevel === 6) {
+                document.getElementById('sentence-display').innerHTML = `<span style="color: #e65100; font-size: 20px; line-height: 1.4;">📖 朗誦經文：馬太福音 六章 9 至 13 節<br>"${targetText}"</span>`;
+                document.getElementById('target-slots').innerHTML = '';
+                
+                document.getElementById('grid-container').innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%;">
+                        <div style="display: flex; gap: 20px; justify-content: center; width: 100%;">
+                            <button id="start-btn" class="flashing-start" onclick="startRecordingPage('${targetText.replace(/'/g, "\\'")}')" 
+                                style="background-color: #55efc4; color: #2d3436; font-size: 20px; padding: 15px 30px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold;">
+                                🟢 Start 朗誦經文
+                            </button>
+                            <button id="end-btn" onclick="stopRecordingPage()" 
+                                style="background-color: #ff7675; color: white; font-size: 20px; padding: 15px 30px; border-radius: 30px; box-shadow: 0 4px #d63031; cursor: pointer; border: none; font-weight: bold;">
+                                🔴 End 結束
+                            </button>
+                        </div>
+                        <div style="width: 100%; display: flex; justify-content: center; margin-top: 5px;">
+                            <button onclick="loadSentence()" style="background-color: #fdcb6e; color: #2d3436; padding: 10px 24px; font-size: 16px; border-radius: 30px; border: none; font-weight: bold; cursor: pointer; box-shadow: 0 4px #e1b12c;">
+                                🔄 Do It Again (再玩一次)
+                            </button>
+                        </div>
+                    </div>
+                `;
 
-            // Normal Character Ordering Mode for Levels 1-4
+                document.getElementById('bottom-btn-group').innerHTML = '';
+                document.getElementById('feedback').innerText = `🎙️ 請點擊發光的「Start」按鈕開始朗誦，隨時可以暫停，完成後點擊「End」！`;
+                
+                resetRecordingButtonsUI(); 
+                return;
+            }
+
+            if (currentLevel === 7) {
+                gameActive = true; 
+                document.getElementById('sentence-display').innerHTML = `<span style="color: #e65100; font-size: 20px; line-height: 1.4;">🎵 聽音辨識專注訓練 (連續播放 5 次)<br>"${targetText.substring(0, 30)}..."</span>`;
+                document.getElementById('target-slots').innerHTML = '';
+                
+                document.getElementById('grid-container').innerHTML = `
+                    <div style="display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%;">
+                        <button onclick="startLevel7()" style="background-color: #55efc4; color: #2d3436; font-size: 18px; padding: 12px 28px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold; box-shadow: 0 4px #00b894;">
+                            ▶️ 開始播放 (Start Level 7)
+                        </button>
+                        <div style="display: flex; gap: 30px; margin-top: 10px; justify-content: center;">
+                            <!-- Bell Button -->
+                            <div style="text-align: center;">
+                                <div id="btn-bell" onclick="onSoundIconClicked('bell')" style="background-color: #ffeaa7; border: 4px solid #fdcb6e; border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 50px; cursor: pointer; box-shadow: 0 6px #e1b12c; user-select: none; transition: transform 0.1s;">
+                                    🔔
+                                </div>
+                                <div style="font-size: 14px; color: #5c8374; font-weight: bold; margin-top: 6px;">鈴鐺 (Bell)</div>
+                            </div>
+                            <!-- Lizard Button -->
+                            <div style="text-align: center;">
+                                <div id="btn-lizard" onclick="onSoundIconClicked('lizard')" style="background-color: #fab1a0; border: 4px solid #e17055; border-radius: 50%; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px #d63031; user-select: none; overflow: hidden; transition: transform 0.1s;">
+                                    <img src="tom_lizard_image.png" alt="Tom Lizard" style="width: 85%; height: 85%; object-fit: contain; pointer-events: none;">
+                                </div>
+                                <div style="font-size: 14px; color: #5c8374; font-weight: bold; margin-top: 6px;">蜥蜴 (Lizard)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('bottom-btn-group').innerHTML = '';
+                document.getElementById('feedback').innerText = `💡 點擊上方按鈕開始！仔細聼音，聽到聲音時請按下對應的正確圖標！`;
+                return;
+            }
+
             targetChars = targetText.split('');
             shuffledChars = [...targetChars].sort(() => Math.random() - 0.5);
 
@@ -844,18 +1117,6 @@ function loadSentence() {
             buildSlots();
             buildGrid();
             playSentenceWithHighlight();
-        }
-
-
-
-        function speakEnglishSentence(text) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'en-US';
-                utterance.rate = 0.8;
-                window.speechSynthesis.speak(utterance);
-            }
         }
 
         function buildSentenceDisplay(chars) {
@@ -884,7 +1145,7 @@ function loadSentence() {
             const sentenceStr = currentPassages[currentSentenceIndex];
             document.getElementById('feedback').innerText = isBlindMode() ? 
                 '🎧 請專心聼語音示範，然後按順序砌出正確的字！' : 
-                '👉 現在換你了！請按順序把卡片拖拽或點擊到上方的空格！';
+                '👉 仔細聽 AI 讀這一句，然後跟著讀！';
 
             try {
                 if ('speechSynthesis' in window) {
@@ -894,7 +1155,7 @@ function loadSentence() {
                     utterance.rate = 0.75;
 
                     utterance.onboundary = function(event) {
-                        if (!isBlindMode() && (event.name === 'word' || event.charIndex !== undefined)) {
+                        if (currentLevel !== 8 && !isBlindMode() && (event.name === 'word' || event.charIndex !== undefined)) {
                             let charIdx = event.charIndex;
                             if (charIdx < targetChars.length) {
                                 document.querySelectorAll('.highlight-word').forEach(el => el.classList.remove('active'));
@@ -907,7 +1168,7 @@ function loadSentence() {
                     };
 
                     utterance.onend = function() {
-                        if (!isBlindMode()) {
+                        if (currentLevel !== 8 && !isBlindMode()) {
                             document.querySelectorAll('.highlight-word').forEach(el => el.classList.remove('active'));
                         }
                     };
@@ -1066,10 +1327,12 @@ function loadSentence() {
                     dropped++;
                 } else {
                     clearInterval(interval);
-                    setTimeout(() => {
-                        currentSentenceIndex++;
-                        loadSentence();
-                    }, 800);
+                    if (currentLevel !== 8) {
+                        setTimeout(() => {
+                            currentSentenceIndex++;
+                            loadSentence();
+                        }, 800);
+                    }
                 }
             }, 300);
         }
