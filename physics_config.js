@@ -35,7 +35,9 @@ const CANDY_CONFIG = {
 
     // Active levels including Level 8
     //activeLevels: [1, 2, 3, 4, 5, 6, 7, 8],
-    activeLevels: [8],
+    //activeLevels: [8],
+    activeLevels: [1],
+
 
     candyGroups: {
         bow: bowList,
