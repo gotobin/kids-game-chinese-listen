@@ -182,6 +182,76 @@
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center;
         }
+
+/* 🎬 Full-Screen Video Reward Overlay */
+        #reel-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .reel-modal-content {
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            border: none;
+            box-shadow: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .reel-top-hud {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10001;
+            pointer-events: none;
+        }
+
+        .reel-play-badge {
+            background: rgba(0, 0, 0, 0.65);
+            border: 2px solid #ffeaa7;
+            color: #ffeaa7;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        #reel-video-player {
+            width: 100%;
+            height: 100%;
+            max-height: calc(100vh - 110px);
+            object-fit: contain;
+            background: #000;
+        }
+
+        .reel-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 12px;
+            z-index: 10001;
+        }
+ 
         .modal-content {
             background: #fff; padding: 25px; border-radius: 20px; width: 90%;
             max-width: 500px; border: 4px solid #5c8374; text-align: left; max-height: 80vh; overflow-y: auto;
@@ -191,6 +261,16 @@
     </style>
 </head>
 <body>
+
+    <div id="reel-modal" style="pointer-events: none;">
+        <div class="reel-modal-content">
+            <div class="reel-top-hud">
+                <div id="reel-level-msg" class="reel-play-badge">🎉 通關獎勵</div>
+                <div id="reel-play-counter" class="reel-play-badge">播放次數: 1 / 3</div>
+            </div>
+            <video id="reel-video-player" playsinline autoplay muted="false"></video>
+        </div>
+    </div>
 
     <div class="main-layout">
         <div class="game-container">
@@ -286,6 +366,124 @@
         let recordingTimeout = null;
         let fullTranscript = ""; 
 
+let currentSelectedReel = null;
+        let rewardedLevelsThisSession = new Set();
+        let reelPlayCount = 0;
+        const MAX_REEL_PLAYS = 3;
+
+        function isInstagramRewardEnabled(lvl) {
+            const config = (typeof CANDY_CONFIG !== 'undefined' && CANDY_CONFIG.levelConfig)
+                ? CANDY_CONFIG.levelConfig[lvl]
+                : null;
+            return Boolean(config && config.instagramReward);
+        }
+
+        function getRandomInstagramReel() {
+            const list = (typeof CANDY_CONFIG !== 'undefined' && Array.isArray(CANDY_CONFIG.rewardVideos))
+                ? CANDY_CONFIG.rewardVideos.filter(item => item && item.src)
+                : [];
+            if (list.length === 0) return null;
+            const idx = Math.floor(Math.random() * list.length);
+            return list[idx];
+        }
+
+        function getLevelRewardButtonHtml(lvl, item) {
+            return '';
+        }
+
+        function triggerLevelCompleteReelReward(lvl) {
+            if (!isInstagramRewardEnabled(lvl)) return null;
+
+            const item = getRandomInstagramReel();
+            if (!item) return null;
+
+            currentSelectedReel = item;
+
+            if (!rewardedLevelsThisSession.has(lvl)) {
+                rewardedLevelsThisSession.add(lvl);
+                setTimeout(() => showReelModal(lvl, item, true), 800);
+            }
+            return item;
+        }
+
+        function updateReelCounterUI() {
+            const currentDisplay = Math.min(reelPlayCount + 1, MAX_REEL_PLAYS);
+            const counterEl = document.getElementById('reel-play-counter');
+            if (counterEl) {
+                counterEl.innerText = `播放次數: ${currentDisplay} / ${MAX_REEL_PLAYS}`;
+            }
+        }
+
+        function enterNativeFullscreen(el) {
+            try {
+                if (el.requestFullscreen) {
+                    el.requestFullscreen().catch(() => {});
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                }
+            } catch (e) {}
+        }
+
+        function exitNativeFullscreen() {
+            try {
+                if (document.fullscreenElement || document.webkitFullscreenElement) {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function showReelModal(lvl, item, autoFullscreen = false) {
+            if (!item) return;
+
+            reelPlayCount = 0;
+            updateReelCounterUI();
+
+            document.getElementById('reel-level-msg').innerText = `🎉 Level ${lvl} 獎勵：${item.title || '獎勵短片'}`;
+            const modal = document.getElementById('reel-modal');
+            const player = document.getElementById('reel-video-player');
+
+            modal.style.display = 'flex';
+            player.controls = false;
+            player.loop = false;
+            player.src = item.src;
+            player.currentTime = 0;
+
+            player.onended = function() {
+                reelPlayCount++;
+                if (reelPlayCount < MAX_REEL_PLAYS) {
+                    updateReelCounterUI();
+                    player.currentTime = 0;
+                    player.play().catch(() => {});
+                } else {
+                    closeReelModal();
+                }
+            };
+
+            if (autoFullscreen) {
+                enterNativeFullscreen(modal);
+            }
+
+            player.play().catch(() => {});
+        }
+
+        function closeReelModal() {
+            exitNativeFullscreen();
+            const player = document.getElementById('reel-video-player');
+            if (player) {
+                player.onended = null;
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+            }
+            document.getElementById('reel-modal').style.display = 'none';
+        }
+
+
+
         async function requestWakeLock() {
             try {
                 if ('wakeLock' in navigator) {
@@ -354,7 +552,12 @@
                 for(let i=0; i<10; i++) {
                     setTimeout(() => spawnPhysicsCandy(), i * 200);
                 }
+                const reel = triggerLevelCompleteReelReward(7);
+                if (reel) {
+                    document.getElementById('grid-container').innerHTML += getLevelRewardButtonHtml(7, reel);
+                }
                 return;
+
             }
 
             level7PlayCount++;
@@ -950,32 +1153,30 @@ activeRecognition.onend = function() {
                 }
 
                 // 🟢 If it's Level 8, show the "Do Again" button to restart the whole level
+                // 🟢 Level 8 completion branch:
                 if (currentLevel === 8) {
+                    triggerLevelCompleteReelReward(8);
                     document.getElementById('feedback').innerText = `🏆 Level 8 全部通關！太棒了！` + rewardMsg;
                     document.getElementById('sentence-display').innerHTML = '';
                     document.getElementById('target-slots').innerHTML = '';
-                    document.getElementById('grid-container').innerHTML = `
-                        <div style="display: flex; justify-content: center; width: 100%;">
-                            <button onclick="currentSentenceIndex = 0; loadSentence();" style="background-color: #55efc4; color: #2d3436; font-size: 20px; padding: 15px 30px; border-radius: 30px; cursor: pointer; border: none; font-weight: bold; box-shadow: 0 4px #00b894;">
-                                🔄 Play Again 
-                            </button>
-                        </div>
-                    `;
+                    document.getElementById('grid-container').innerHTML = '';
                     document.getElementById('bottom-btn-group').innerHTML = '';
                     speakWord("Fantastic job!");
                     updateScoreboard();
                     return;
                 }
 
-
-                // Default behavior for other levels
+                // Default behavior for Levels 1–6:
+                const reel = triggerLevelCompleteReelReward(currentLevel);
                 document.getElementById('feedback').innerText = `🏆 Level ${currentLevel} 通關！` + rewardMsg;
                 speakWord("Great job!");
                 document.getElementById('sentence-display').innerHTML = '';
                 document.getElementById('target-slots').innerHTML = '';
-                document.getElementById('grid-container').innerHTML = '';
+                document.getElementById('grid-container').innerHTML = getLevelRewardButtonHtml(currentLevel, reel);
                 updateScoreboard();
                 return;
+                
+
             }
 
             gameActive = true;
