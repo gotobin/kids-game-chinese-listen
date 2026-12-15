@@ -268,7 +268,7 @@
                 <div id="reel-level-msg" class="reel-play-badge">🎉 通關獎勵</div>
                 <div id="reel-play-counter" class="reel-play-badge">播放次數: 1 / 3</div>
             </div>
-            <video id="reel-video-player" playsinline autoplay muted="false"></video>
+            <video id="reel-video-player" playsinline></video>
         </div>
     </div>
 
@@ -436,7 +436,7 @@ let currentSelectedReel = null;
             } catch (e) {}
         }
 
-        function showReelModal(lvl, item, autoFullscreen = false) {
+function showReelModal(lvl, item, autoFullscreen = false) {
             if (!item) return;
 
             reelPlayCount = 0;
@@ -449,6 +449,9 @@ let currentSelectedReel = null;
             modal.style.display = 'flex';
             player.controls = false;
             player.loop = false;
+            player.muted = false;
+            player.defaultMuted = false;
+            player.volume = 1.0;
             player.src = item.src;
             player.currentTime = 0;
 
@@ -456,6 +459,8 @@ let currentSelectedReel = null;
                 reelPlayCount++;
                 if (reelPlayCount < MAX_REEL_PLAYS) {
                     updateReelCounterUI();
+                    player.muted = false;
+                    player.volume = 1.0;
                     player.currentTime = 0;
                     player.play().catch(() => {});
                 } else {
@@ -467,8 +472,13 @@ let currentSelectedReel = null;
                 enterNativeFullscreen(modal);
             }
 
-            player.play().catch(() => {});
+            player.play().catch(() => {
+                // If browser blocks unmuted autoplay, play muted so it doesn't freeze
+                player.muted = true;
+                player.play().catch(() => {});
+            });
         }
+        
 
         function closeReelModal() {
             exitNativeFullscreen();
